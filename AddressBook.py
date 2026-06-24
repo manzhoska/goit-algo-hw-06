@@ -40,43 +40,34 @@ class Record:
         return f"Contact name: {self.name.value}, phones: {'; '.join(p.value for p in self.phones)}"
 
     #Add Record object to the list of objects
-    def add_phone(self, phone: object):
-        try:
-            if phone not in self.phones:
-                self.phones.append(phone)
-                # print(Record.__str__(self))
-                return self
-            else:
-                # print(f"Number {phone} is in the list already. Provide another number.")
-                return None
-        except TypeError:
-            print("Please provide a valid phone number of 10 digits.")
+    def add_phone(self, phone_val: str) -> object:
+        for phone_obj in self.phones:
+            if phone_obj.value == phone_val:
+                raise ValueError("Phone already exists")
 
-
+        self.phones.append(Phone(phone_val))
+        return self
+                
     # Remove Record instance from the list of objects 
-    def remove_phone(self, phone: object):
-        if phone in self.phones:
-            self.phones.remove(phone)
-            # print(f"Phone {phone} was removed successfully.")
-            return None
+    def remove_phone(self, phone_val: str) -> None:
+        found_phone = Record.find_phone(self, phone_val)
+        return self.phones.remove(found_phone)
+
 
     # Change phone number to the new one keeping rest of applicable numbers as is
-    def edit_phone(self, old_phone: str, new_phone: str):
-        try:
-            for i, ph in enumerate([phone.value for phone in self.phones]):
-                if ph == old_phone: 
-                    ph = new_phone
-                    # print(f"Phone number {old_phone} was changed to {new_phone} successfully")
-                    return self.__str__()
-        except ValueError:
-            print("ValueError: please make sure phone numbers provided are correct.")
+    def edit_phone(self, old_phone: str, new_phone: str) -> str:
+        found_phone = Record.find_phone(self, old_phone)
+        if found_phone.value == old_phone:
+            found_phone.value = new_phone
+        return found_phone.value
+
 
     # Search the User info by phone number(str)
-    def find_phone(self, phone: str):
-        if phone in [phone.value for phone in self.phones]:
-            return self
-        else:
-            return None
+    def find_phone(self, phone_val: str) -> object:
+        for phone in self.phones:
+            if phone.value == phone_val:
+                return phone
+        raise ValueError(f"Phone number {phone_val} not found among phone numbers")
 
 
 
@@ -86,56 +77,60 @@ class AddressBook(UserDict):
         return f"AddressBook with records"
 
     # Adding Record object to the AddressBook dictionary
-    def add_record(self, record: object):
+    def add_record(self, name: str) -> str:
+        record = Record(name)
         if record not in self.data:
             self.data[record.name.value] = record
-            # print(self.data)
-            return record.name.value
+        return record.name.value
           
     # Search Record object by name in the AddressBook dictionary
-    def find(self, name):
-        for key, record in self.data.items():
-            if record.name.value == name:
-                return self.data.get(name)
-            else: 
-                return None
+    def find(self, name: str) -> object:
+        return self.data.get(name)
+
 
     # Remove Record found by name from the AddressBook dictionary
-    def delete(self, name):
-        for key, record in self.data.items():
-            if record.name.value == name:
-                del self.data[key]
-                return name
+    def delete(self, name: str) -> str:
+        record = self.find(name)
+        if record.name.value == name:
+            del record
+        return name
             
           
 
 
 		
 a = AddressBook()
-r1 = Record("John")
-r2 = Record("Kate")
-print("Record added: ", a.add_record(r1))
-print("Record added: ", a.add_record(r2))
-print("Record found: ", a.find("John"))
-print("Record deleted: ", a.delete("John"))
-print("Record found: ", a.find("John"))
+user1 = 'John'
+user2 = 'Kate'
+r1 = Record(user1)
+r2 = Record(user2)
+print(f"Record added to Adress Book: ", a.add_record(user1))
+print(f"Record removed from Adress Book: ", a.delete(user1))
+print(f"Record found to Adress Book: ", a.find(user1))
+print(f"Record added to Adress Book: ", a.add_record(user1))
+print(f"Record added to Adress Book: ", a.find(user1))
 print(AddressBook())
 
-p1 = Phone("0987654321")
-p2 = Phone("1234567890")
-p3 = Phone("8907651234")
-p4 = Phone("6789054321")
+phone1 = '0987654321'
+phone2 = '1234567890' 
+phone3 = '8907651234'
+phone4 = '6789054321'
+p1 = Phone(phone1)
+p2 = Phone(phone2)
+p3 = Phone(phone3)
+p4 = Phone(phone4)
 # print(p1)
 
-print(r1.add_phone(p1))
-print(r1.add_phone(p1))
-print(r1.add_phone(p2))
-print(r1.add_phone(p3))
-print(r1.add_phone(p4))
+print(r1.add_phone(phone1))
+# print(r1.add_phone(phone1)). - duplicate adding check
+print(r1.add_phone(phone2))
+print(r1.add_phone(phone3))
+print(r1.add_phone(phone4))
+print("Phone found: ", r1.find_phone(phone2))
+print("Record removed: ", r1.remove_phone(phone2))
+# print("Phone found: ", r1.find_phone(phone2)) - check the number is removed
 
-print("Record removed: ", r1.remove_phone(p1))
-
-print("Record changed: ", r1.edit_phone("1234567890", "1111111111"))
-print("Phone found: ", r1.find_phone("8907651234"))
+print("Record changed from 0987654321 to: ", r1.edit_phone("0987654321", "1111111111"))
+print("Phone found: ", r1.find_phone("1111111111"))
 
 
