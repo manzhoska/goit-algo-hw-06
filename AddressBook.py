@@ -50,16 +50,20 @@ class Record:
                 
     # Remove Record instance from the list of objects 
     def remove_phone(self, phone_val: str) -> None:
-        found_phone = Record.find_phone(self, phone_val)
+        found_phone = self.find_phone(phone_val)
         return self.phones.remove(found_phone)
 
 
     # Change phone number to the new one keeping rest of applicable numbers as is
     def edit_phone(self, old_phone: str, new_phone: str) -> str:
-        found_phone = Record.find_phone(self, old_phone)
-        if found_phone.value == old_phone:
-            found_phone.value = new_phone
-        return found_phone.value
+        found_phone = self.find_phone(old_phone)
+        # if found_phone.value == old_phone:
+        #     found_phone.value = new_phone
+        # return found_phone.value
+
+        self.remove_phone(old_phone)
+        self.add_phone(new_phone)
+        return self
 
 
     # Search the User info by phone number(str)
@@ -67,21 +71,20 @@ class Record:
         for phone in self.phones:
             if phone.value == phone_val:
                 return phone
-        raise ValueError(f"Phone number {phone_val} not found among phone numbers")
-
+        return None
 
 
 
 class AddressBook(UserDict):
     def __str__(self):
-        return f"AddressBook with records"
+        return f"AddressBook with records: {self.data}"
 
     # Adding Record object to the AddressBook dictionary
-    def add_record(self, name: str) -> str:
-        record = Record(name)
-        if record not in self.data:
-            self.data[record.name.value] = record
-        return record.name.value
+    def add_record(self, user: object) -> str:
+        name = user.name.value
+        if user not in self.data:
+            self.data[name] = user
+        return name
           
     # Search Record object by name in the AddressBook dictionary
     def find(self, name: str) -> object:
@@ -91,8 +94,7 @@ class AddressBook(UserDict):
     # Remove Record found by name from the AddressBook dictionary
     def delete(self, name: str) -> str:
         record = self.find(name)
-        if record.name.value == name:
-            del record
+        del record
         return name
             
           
@@ -104,17 +106,26 @@ user1 = 'John'
 user2 = 'Kate'
 r1 = Record(user1)
 r2 = Record(user2)
-print(f"Record added to Adress Book: ", a.add_record(user1))
+print(f"Record added to Adress Book: ", a.add_record(r1))
 print(f"Record removed from Adress Book: ", a.delete(user1))
 print(f"Record found to Adress Book: ", a.find(user1))
-print(f"Record added to Adress Book: ", a.add_record(user1))
+print(f"Record added to Adress Book: ", a.add_record(r1))
 print(f"Record added to Adress Book: ", a.find(user1))
-print(AddressBook())
+
+a.add_record(r2)
+
+
 
 phone1 = '0987654321'
 phone2 = '1234567890' 
 phone3 = '8907651234'
 phone4 = '6789054321'
+#---------
+phone5 = '12345678w90'
+phone6 = '12345678901'
+phone7 = ''
+phone8 = None
+
 p1 = Phone(phone1)
 p2 = Phone(phone2)
 p3 = Phone(phone3)
@@ -130,7 +141,8 @@ print("Phone found: ", r1.find_phone(phone2))
 print("Record removed: ", r1.remove_phone(phone2))
 # print("Phone found: ", r1.find_phone(phone2)) - check the number is removed
 
-print("Record changed from 0987654321 to: ", r1.edit_phone("0987654321", "1111111111"))
+print(f"Record changed from {phone1} to {phone2}: ", r1.edit_phone(phone1, phone2))
 print("Phone found: ", r1.find_phone("1111111111"))
+print(a.data)
 
 
